@@ -1,0 +1,64 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "cardguard-support-agent"
+version = "1.0.0"
+description = "Production-grade FinTech Card Operations & Dispute Resolution LLM Agent built with LangGraph, Defense-in-Depth Guardrails, Native HITL, Structured Tracing, Calibrated Evals, and GCP Terraform IaC."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.11"
+authors = [
+    { name = "Gabriel Melo", email = "gabrielmelo_@outlook.com" },
+]
+dependencies = [
+    "langgraph>=0.3.0",
+    "langgraph-checkpoint-sqlite>=2.0.0",
+    "pydantic>=2.10.0",
+    "pydantic-settings>=2.7.0",
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.32.0",
+    "streamlit>=1.41.0",
+    "httpx>=0.28.0",
+]
+
+[project.optional-dependencies]
+gemini = ["google-genai>=1.0.0"]
+openai = ["openai>=1.58.0"]
+anthropic = ["anthropic>=0.42.0"]
+all-providers = [
+    "google-genai>=1.0.0",
+    "openai>=1.58.0",
+    "anthropic>=0.42.0",
+]
+dev = [
+    "pytest>=8.3.0",
+    "pytest-cov>=6.0.0",
+    "ruff>=0.8.0",
+    "pre-commit>=4.0.0",
+]
+
+[project.scripts]
+cardguard-eval = "evals.run_evals:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/cardguard"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+src = ["src", "tests", "evals"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "W", "UP", "B", "SIM", "RUF"]
+ignore = ["B008", "E501"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "."]
+addopts = "-v --tb=short"

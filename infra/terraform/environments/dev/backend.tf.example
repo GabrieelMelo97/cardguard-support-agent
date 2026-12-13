@@ -1,0 +1,7 @@
+# Rename to backend.tf to enable GCS Remote State with locking
+terraform {
+  backend "gcs" {
+    bucket = "your-gcp-terraform-state-bucket"
+    prefix = "cardguard-support-agent/dev"
+  }
+}

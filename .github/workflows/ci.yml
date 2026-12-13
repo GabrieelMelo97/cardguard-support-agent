@@ -1,0 +1,67 @@
+name: CI — Quality, Evals & IaC Gate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  code-tests-and-evals:
+    name: Lint, Unit/Integration Tests & 2-Level Evals
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Install dependencies
+        run: uv pip install --system -e ".[dev]"
+
+      - name: Lint & Format Check (Ruff)
+        run: |
+          ruff check src tests evals
+          ruff format --check src tests evals
+
+      - name: Run Unit & Integration Tests (pytest)
+        run: pytest --cov=cardguard --cov-report=term-missing
+
+      - name: Run 2-Level Evals Pyramid (20 Golden Cases + Judge TPR/TNR Gate)
+        run: python evals/run_evals.py
+
+  iac-quality-and-security:
+    name: Terraform Validate & Trivy Security Scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.9.8"
+
+      - name: Terraform Format Check
+        run: terraform fmt -check -recursive infra/terraform
+
+      - name: Terraform Validate (dev)
+        working-directory: infra/terraform/environments/dev
+        run: |
+          terraform init -backend=false
+          terraform validate
+
+      - name: Trivy IaC Misconfiguration Scan
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: config
+          scan-ref: infra/terraform
+          severity: HIGH,CRITICAL
+          exit-code: "1"

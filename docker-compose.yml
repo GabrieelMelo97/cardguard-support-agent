@@ -1,0 +1,36 @@
+services:
+  api:
+    build: .
+    container_name: cardguard-api
+    ports:
+      - "8000:8080"
+    env_file:
+      - .env.example
+    environment:
+      APP_ENV: local
+      LLM_PROVIDER: deterministic
+      DATABASE_PATH: /app/data/cardguard.db
+      CHECKPOINT_DB_PATH: /app/data/checkpoints.db
+    volumes:
+      - cardguard_data:/app/data
+
+  ui:
+    build: .
+    container_name: cardguard-ui
+    command: ["streamlit", "run", "src/cardguard/ui/app.py", "--server.port=8501", "--server.address=0.0.0.0"]
+    ports:
+      - "8501:8501"
+    env_file:
+      - .env.example
+    environment:
+      APP_ENV: local
+      LLM_PROVIDER: deterministic
+      DATABASE_PATH: /app/data/cardguard.db
+      CHECKPOINT_DB_PATH: /app/data/checkpoints.db
+    volumes:
+      - cardguard_data:/app/data
+    depends_on:
+      - api
+
+volumes:
+  cardguard_data:
