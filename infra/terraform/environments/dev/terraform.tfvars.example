@@ -1,0 +1,12 @@
+# Copy to terraform.tfvars (NEVER commit terraform.tfvars to Git)
+project_id         = "your-gcp-project-id"
+region             = "us-central1"
+project_name       = "cardguard"
+environment        = "dev"
+image_uri          = "us-central1-docker.pkg.dev/your-gcp-project-id/cardguard-dev/api:v1.0.0"
+db_tier            = "db-f1-micro"
+monthly_budget_usd = 25
+
+# Optional: set both to enable FinOps Budget Alerts (50%, 80%, 100%)
+billing_account = ""
+project_number  = ""
